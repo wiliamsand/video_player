@@ -7,10 +7,16 @@
       name="description"
       content="Reprodutor local para organizar e acompanhar qualquer biblioteca de aulas em vídeo."
     />
-    <meta name="theme-color" content="#f5f1e8" />
-    <title>Nexo — Reprodutor de aulas</title>
+    <meta name="theme-color" content="#f5f7fb" />
+    <title>Local Video Player</title>
+    <link rel="icon" type="image/png" href="img/icon.png" />
+    <link rel="apple-touch-icon" href="img/icon.png" />
     <link rel="preconnect" href="https://cdn.plyr.io" />
     <link rel="stylesheet" href="https://cdn.plyr.io/3.8.4/plyr.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css"
+    />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -19,11 +25,8 @@
     <div class="app-shell" id="app-shell">
       <header class="topbar">
         <button class="brand" id="brand-button" type="button" aria-label="Ir para o reprodutor">
-          <span class="brand-mark" aria-hidden="true">N</span>
-          <span>
-            <strong>Nexo</strong>
-            <small>Player de vídeo</small>
-          </span>
+          <i class="brand-icon fa-solid fa-circle-play" aria-hidden="true"></i>
+          <span class="brand-wordmark"><span class="brand-local">Local</span> Video Player</span>
         </button>
 
         <div class="topbar-actions">
@@ -34,7 +37,7 @@
             </span>
           </div>
           <button class="icon-button" id="settings-button" type="button" aria-label="Abrir ajustes">
-            <span aria-hidden="true">⚙</span>
+            <i class="fa-solid fa-gear" aria-hidden="true"></i>
             <span class="button-label">Ajustes</span>
           </button>
         </div>
@@ -45,14 +48,14 @@
           <div class="eyebrow-row">
             <p class="eyebrow">Continuar assistindo</p>
             <button class="playlist-mobile-button" id="playlist-mobile-button" type="button">
-              Ver aulas <span aria-hidden="true">→</span>
+              Ver aulas <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </button>
           </div>
 
           <div class="player-frame" id="player-frame">
             <video id="course-video" controls playsinline preload="metadata"></video>
             <div class="empty-player" id="empty-player">
-              <span class="empty-player-number" aria-hidden="true">01</span>
+              <i class="empty-player-brand fa-solid fa-circle-play" aria-hidden="true"></i>
               <div>
                 <p>Pronto para começar?</p>
                 <button class="primary-button" id="empty-select-button" type="button">
@@ -68,20 +71,20 @@
               <h1 id="player-title">Selecione uma pasta para começar</h1>
             </div>
             <button class="watch-toggle" id="watch-toggle" type="button" disabled>
-              <span class="watch-toggle-icon" aria-hidden="true">✓</span>
+              <i class="watch-toggle-icon fa-solid fa-check" aria-hidden="true"></i>
               <span id="watch-toggle-label">Marcar como assistida</span>
             </button>
           </div>
 
           <div class="lesson-navigation">
             <button class="nav-lesson-button" id="previous-button" type="button" disabled>
-              <span class="nav-arrow" aria-hidden="true">←</span>
+              <i class="nav-arrow fa-solid fa-arrow-left" aria-hidden="true"></i>
               <span><small>Anterior</small><strong id="previous-title">Início da biblioteca</strong></span>
             </button>
             <span class="navigation-divider" aria-hidden="true"></span>
             <button class="nav-lesson-button next" id="next-button" type="button" disabled>
               <span><small>Próxima</small><strong id="next-title">Fim da biblioteca</strong></span>
-              <span class="nav-arrow" aria-hidden="true">→</span>
+              <i class="nav-arrow fa-solid fa-arrow-right" aria-hidden="true"></i>
             </button>
           </div>
         </section>
@@ -92,7 +95,7 @@
               <p class="eyebrow light">Biblioteca de vídeos</p>
               <h2>Conteúdos</h2>
             </div>
-            <button class="playlist-close" id="playlist-close" type="button" aria-label="Fechar lista de aulas">×</button>
+            <button class="playlist-close" id="playlist-close" type="button" aria-label="Fechar lista de aulas"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
 
           <div class="playlist-summary">
@@ -104,19 +107,19 @@
           </div>
 
           <label class="search-box" for="lesson-search">
-            <span aria-hidden="true">⌕</span>
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <input id="lesson-search" type="search" placeholder="Buscar uma aula" autocomplete="off" />
           </label>
 
           <div class="lesson-list" id="lesson-list">
             <div class="playlist-empty">
-              <span aria-hidden="true">◎</span>
+              <i class="fa-solid fa-film" aria-hidden="true"></i>
               <p>Seus vídeos aparecerão aqui em ordem alfabética.</p>
             </div>
           </div>
 
           <div class="playlist-footer">
-            <span class="playlist-footer-dot" aria-hidden="true"></span>
+            <i class="playlist-footer-dot fa-solid fa-circle" aria-hidden="true"></i>
             <span id="folder-footer">Nenhuma pasta conectada</span>
           </div>
         </aside>
@@ -126,21 +129,15 @@
     <section class="settings-view" id="settings-view" aria-labelledby="settings-title">
       <header class="settings-topbar">
         <button class="brand" id="settings-brand-button" type="button" aria-label="Ir para o reprodutor">
-          <span class="brand-mark" aria-hidden="true">N</span>
-          <span><strong>Nexo</strong><small>Configurações da biblioteca</small></span>
+          <i class="brand-icon fa-solid fa-circle-play" aria-hidden="true"></i>
+          <span class="brand-wordmark"><span class="brand-local">Local</span> Video Player</span>
         </button>
         <button class="secondary-button" id="close-settings-button" type="button">
-          <span aria-hidden="true">←</span> Voltar às aulas
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar às aulas
         </button>
       </header>
 
       <main class="settings-content">
-        <div class="settings-intro">
-          <p class="eyebrow">Parametrização</p>
-          <h1 id="settings-title">Do seu jeito,<br /><em>no seu ritmo.</em></h1>
-          <p>Conecte sua biblioteca de vídeos e ajuste como a plataforma acompanha seus estudos.</p>
-        </div>
-
         <div class="settings-grid">
           <section class="settings-card folder-card" aria-labelledby="folder-card-title">
             <div class="settings-card-heading">
@@ -152,7 +149,7 @@
             </div>
 
             <div class="folder-dropzone" id="folder-dropzone">
-              <div class="folder-illustration" aria-hidden="true"><span></span></div>
+              <div class="folder-illustration" aria-hidden="true"><i class="fa-solid fa-folder-open"></i></div>
               <div class="folder-copy">
                 <strong id="folder-name">Nenhuma pasta selecionada</strong>
                 <span id="folder-status">MP4, WebM, MOV, M4V e OGV</span>
@@ -168,7 +165,7 @@
                 multiple
               />
             </div>
-            <p class="privacy-note"><span aria-hidden="true">●</span> Seus vídeos nunca saem do seu computador. Na reabertura, basta confirmar a autorização se o navegador solicitar.</p>
+            <p class="privacy-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Seus vídeos nunca saem do seu computador. Na reabertura, basta confirmar a autorização se o navegador solicitar.</p>
           </section>
 
           <section class="settings-card preferences-card" aria-labelledby="preferences-title">
@@ -179,11 +176,11 @@
 
             <div class="setting-row">
               <div><strong>Reproduzir próxima aula</strong><span>Avança automaticamente ao terminar.</span></div>
-              <label class="switch"><input id="autoplay-setting" type="checkbox" /><span></span><i class="visually-hidden">Ativar reprodução automática</i></label>
+              <label class="switch"><input id="autoplay-setting" type="checkbox" /><span></span><span class="visually-hidden">Ativar reprodução automática</span></label>
             </div>
             <div class="setting-row">
               <div><strong>Continuar de onde parei</strong><span>Salva a posição de cada vídeo.</span></div>
-              <label class="switch"><input id="resume-setting" type="checkbox" /><span></span><i class="visually-hidden">Ativar retomada de posição</i></label>
+              <label class="switch"><input id="resume-setting" type="checkbox" /><span></span><span class="visually-hidden">Ativar retomada de posição</span></label>
             </div>
             <div class="setting-row range-row">
               <div><strong>Considerar aula assistida</strong><span>Ao atingir <b id="threshold-value">90%</b> do vídeo.</span></div>
@@ -191,7 +188,34 @@
             </div>
             <div class="setting-row">
               <div><strong>Tema escuro</strong><span>Mais conforto para estudar à noite.</span></div>
-              <label class="switch"><input id="theme-setting" type="checkbox" /><span></span><i class="visually-hidden">Ativar tema escuro</i></label>
+              <label class="switch"><input id="theme-setting" type="checkbox" /><span></span><span class="visually-hidden">Ativar tema escuro</span></label>
+            </div>
+            <div class="setting-row language-row">
+              <div><strong>Idioma</strong><span>Escolha o idioma da interface e do player.</span></div>
+              <label class="language-control" for="language-setting">
+                <i class="fa-solid fa-language" aria-hidden="true"></i>
+                <select id="language-setting" aria-label="Idioma da interface">
+                  <option value="pt">Português</option>
+                  <option value="es">Español</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+            </div>
+            <div class="color-preferences">
+              <div class="color-preferences-heading">
+                <div><strong>Cores da interface</strong><span>Personalize as cores principais do player.</span></div>
+                <button class="color-reset-button" id="reset-colors-button" type="button">Usar cores da marca</button>
+              </div>
+              <div class="color-controls">
+                <label class="color-control" for="primary-color-setting">
+                  <span><strong>Cor principal</strong><small id="primary-color-value">#2867DC</small></span>
+                  <input id="primary-color-setting" type="color" value="#2867dc" />
+                </label>
+                <label class="color-control" for="accent-color-setting">
+                  <span><strong>Cor de destaque</strong><small id="accent-color-value">#6EA8FF</small></span>
+                  <input id="accent-color-setting" type="color" value="#6ea8ff" />
+                </label>
+              </div>
             </div>
           </section>
 
@@ -219,8 +243,8 @@
             <div class="backup-content">
               <p>O arquivo inclui preferências, aulas assistidas e posições. Por segurança, a autorização da pasta não é exportada.</p>
               <div class="backup-actions">
-                <button class="secondary-button" id="export-settings-button" type="button"><span aria-hidden="true">↓</span> Exportar configurações</button>
-                <button class="primary-button" id="import-settings-button" type="button"><span aria-hidden="true">↑</span> Importar configurações</button>
+                <button class="secondary-button" id="export-settings-button" type="button"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Exportar configurações</button>
+                <button class="primary-button" id="import-settings-button" type="button"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i> Importar configurações</button>
                 <input class="visually-hidden" id="import-settings-input" type="file" accept="application/json,.json" />
               </div>
             </div>
@@ -232,7 +256,7 @@
 
     <dialog class="confirm-dialog" id="reset-dialog">
       <form method="dialog">
-        <span class="dialog-icon" aria-hidden="true">↺</span>
+        <i class="dialog-icon fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
         <h2>Reiniciar o progresso?</h2>
         <p>Todas as aulas desta pasta serão desmarcadas e as posições salvas serão apagadas.</p>
         <div class="dialog-actions">
@@ -244,7 +268,7 @@
 
     <dialog class="confirm-dialog" id="factory-reset-dialog">
       <form method="dialog">
-        <span class="dialog-icon" aria-hidden="true">!</span>
+        <i class="dialog-icon fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         <h2>Restaurar todo o player?</h2>
         <p>A pasta conectada, o progresso, as posições e todas as preferências serão removidos. Esta ação não apaga nenhum vídeo.</p>
         <div class="dialog-actions">
@@ -256,7 +280,7 @@
 
     <dialog class="confirm-dialog" id="import-settings-dialog">
       <form method="dialog">
-        <span class="dialog-icon import" aria-hidden="true">↑</span>
+        <i class="dialog-icon import fa-solid fa-file-import" aria-hidden="true"></i>
         <h2>Importar configurações?</h2>
         <p>O arquivo <strong id="import-file-name">selecionado</strong> substituirá as preferências e o progresso atuais. A pasta autorizada não será alterada.</p>
         <div class="dialog-actions">

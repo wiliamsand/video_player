@@ -1,8 +1,11 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "vamos-course-platform-v1";
-  const DB_NAME = "vamos-course-files";
+  const STORAGE_KEY = "local-video-player-v1";
+  const LEGACY_STORAGE_KEY = "vamos-course-platform-v1";
+  const DB_NAME = "local-video-player-files";
+  const LEGACY_DB_NAME = "vamos-course-files";
+  const BRAND_COLORS = { primary: "#2867dc", accent: "#6ea8ff" };
   const VIDEO_EXTENSIONS = new Set(["mp4", "webm", "mov", "m4v", "ogv"]);
   const MIME_BY_EXTENSION = {
     mp4: "video/mp4",
@@ -12,8 +15,165 @@
     ogv: "video/ogg",
   };
 
+  const SUPPORTED_LANGUAGES = new Set(["pt", "es", "en"]);
+  const LANGUAGE_TAGS = { pt: "pt-BR", es: "es", en: "en" };
+  const TRANSLATIONS = {
+    pt: {
+      pageDescription: "Reprodutor local para organizar e acompanhar qualquer biblioteca de aulas em vídeo.", skip: "Ir para a aula atual", goPlayer: "Ir para o reprodutor", settings: "Ajustes", openSettings: "Abrir ajustes",
+      libraryProgress: "Progresso da biblioteca", continueWatching: "Continuar assistindo", viewLessons: "Ver aulas",
+      ready: "Pronto para começar?", chooseLibrary: "Escolher biblioteca de vídeos", lessonDash: "AULA —",
+      selectFolderStart: "Selecione uma pasta para começar", markWatched: "Marcar como assistida", watchedLesson: "Aula assistida",
+      previous: "Anterior", next: "Próxima", libraryStart: "Início da biblioteca", libraryEnd: "Fim da biblioteca",
+      videoLibrary: "Biblioteca de vídeos", lessonListAria: "Lista de aulas", contents: "Conteúdos", closeLessons: "Fechar lista de aulas",
+      chooseFolder: "Escolha uma pasta", searchPlaceholder: "Buscar uma aula", emptyLibrary: "Seus vídeos aparecerão aqui em ordem alfabética.",
+      noSearchResults: "Nenhuma aula corresponde à sua busca.", noFolderConnected: "Nenhuma pasta conectada",
+      backLessons: "Voltar às aulas", parameterization: "Parametrização", introLine1: "Do seu jeito,", introLine2: "no seu ritmo.",
+      introDescription: "Conecte sua biblioteca de vídeos e ajuste como a plataforma acompanha seus estudos.",
+      videoFolder: "Pasta dos vídeos", videoFolderDescription: "Os vídeos compatíveis serão organizados automaticamente por nome.",
+      noFolderSelected: "Nenhuma pasta selecionada", formats: "MP4, WebM, MOV, M4V e OGV", selectFolder: "Selecionar pasta",
+      privacy: "Seus vídeos nunca saem do seu computador. Na reabertura, basta confirmar a autorização se o navegador solicitar.",
+      playbackPreferences: "Preferências de reprodução", playbackDescription: "Pequenos ajustes para manter seu ritmo.",
+      autoplayNext: "Reproduzir próxima aula", autoplayDescription: "Avança automaticamente ao terminar.",
+      resumePlayback: "Continuar de onde parei", resumeDescription: "Salva a posição de cada vídeo.",
+      watchedThreshold: "Considerar aula assistida", thresholdPrefix: "Ao atingir", thresholdSuffix: "do vídeo.", thresholdAria: "Percentual para considerar uma aula assistida",
+      darkTheme: "Tema escuro", darkDescription: "Mais conforto para estudar à noite.", enableDark: "Ativar tema escuro",
+      enableAutoplay: "Ativar reprodução automática", enableResume: "Ativar retomada de posição",
+      language: "Idioma", languageDescription: "Escolha o idioma da interface e do player.", interfaceLanguage: "Idioma da interface",
+      interfaceColors: "Cores da interface", colorsDescription: "Personalize as cores principais do player.",
+      brandColors: "Usar cores da marca", primaryColor: "Cor principal", accentColor: "Cor de destaque",
+      progress: "Progresso", progressDescription: "As marcações ficam somente neste navegador.",
+      noWatched: "Nenhuma aula assistida", progressWillAppear: "Seu progresso aparecerá aqui.",
+      unmarkAll: "Desmarcar todas como assistidas", factoryDescription: "Remove pasta, progresso e todas as preferências salvas.",
+      restorePlayer: "Restaurar player ao padrão", backup: "Backup e transferência",
+      backupDescription: "Leve suas preferências e seu progresso para outro navegador.",
+      backupBody: "O arquivo inclui preferências, aulas assistidas e posições. Por segurança, a autorização da pasta não é exportada.",
+      exportSettings: "Exportar configurações", importSettings: "Importar configurações",
+      resetProgressTitle: "Reiniciar o progresso?", resetProgressBody: "Todas as aulas desta pasta serão desmarcadas e as posições salvas serão apagadas.",
+      cancel: "Cancelar", yesRestart: "Sim, recomeçar", factoryTitle: "Restaurar todo o player?",
+      factoryBody: "A pasta conectada, o progresso, as posições e todas as preferências serão removidos. Esta ação não apaga nenhum vídeo.",
+      yesRestore: "Sim, restaurar", importTitle: "Importar configurações?", importPrefix: "O arquivo",
+      importSuffix: "substituirá as preferências e o progresso atuais. A pasta autorizada não será alterada.", selectedFile: "selecionado", yesImport: "Sim, importar",
+      videoFoundOne: "1 vídeo encontrado", videoFoundMany: "{count} vídeos encontrados", automatically: "automaticamente",
+      folderVideosOne: "{folder} · 1 vídeo", folderVideosMany: "{folder} · {count} vídeos", changeFolder: "Trocar pasta",
+      videosSorted: "{count} vídeos organizados em ordem alfabética.", lessonOf: "AULA {current} DE {total}",
+      lessonOne: "{completed} de {total} aula", lessonsMany: "{completed} de {total} aulas", completedCount: "{completed} de {total} concluídas",
+      watchedOne: "1 aula assistida", watchedMany: "{count} aulas assistidas", remainingOne: "1 aula restante.", remainingMany: "{count} aulas restantes.",
+      selectedFolder: "Pasta selecionada", permissionDenied: "Permissão não concedida", chooseAnotherFolder: "Escolher outra pasta",
+      authorizationRequired: "A autorização é necessária para reabrir esta biblioteca.", reconnectFolder: "Clique em selecionar para reconectar a pasta",
+      confirmAccess: "O navegador precisa confirmar o acesso novamente", authorizeFolder: "Autorizar pasta", videoLesson: "Vídeo-aula",
+      unmark: "Desmarcar", mark: "Marcar", asWatched: "como assistida", noCompatibleVideos: "Nenhum vídeo compatível foi encontrado nessa pasta.",
+      folderOpenError: "Não foi possível abrir a pasta. Tente a seleção alternativa.", advancedUnavailable: "Player avançado indisponível; usando controles do navegador.",
+      saveDenied: "O navegador não permitiu salvar o progresso.", continuingAt: "Continuando em {time}.", markedUnwatched: "Aula marcada como não assistida.",
+      contentCompleted: "Muito bem! Conteúdo concluído.", markedWatched: "Conteúdo marcado como assistido.", progressReset: "Progresso reiniciado.",
+      playerReset: "Player restaurado ao estado padrão.", settingsExported: "Configurações exportadas.", invalidSettings: "Arquivo de configurações inválido.",
+      settingsImported: "Configurações importadas com sucesso.", brandColorsRestored: "Cores da marca restauradas.",
+      videoPlaybackError: "Este vídeo não pôde ser reproduzido pelo navegador.", unsupportedPersistence: "Selecione a pasta; este navegador não permite manter a autorização",
+      dragFolder: "Arraste uma pasta pelo botão Selecionar pasta.", droppedFiles: "Arquivos arrastados", importConfirm: "Importar estas configurações e substituir o progresso atual?",
+      resetConfirm: "Desmarcar todas as aulas como assistidas?", factoryConfirm: "Restaurar todas as configurações do player?",
+    },
+    es: {
+      pageDescription: "Reproductor local para organizar y seguir cualquier biblioteca de clases en video.", skip: "Ir a la clase actual", goPlayer: "Ir al reproductor", settings: "Ajustes", openSettings: "Abrir ajustes", libraryProgress: "Progreso de la biblioteca",
+      continueWatching: "Continuar viendo", viewLessons: "Ver clases", ready: "¿Listo para empezar?", chooseLibrary: "Elegir biblioteca de videos",
+      lessonDash: "CLASE —", selectFolderStart: "Selecciona una carpeta para empezar", markWatched: "Marcar como vista", watchedLesson: "Clase vista",
+      previous: "Anterior", next: "Siguiente", libraryStart: "Inicio de la biblioteca", libraryEnd: "Fin de la biblioteca",
+      videoLibrary: "Biblioteca de videos", lessonListAria: "Lista de clases", contents: "Contenidos", closeLessons: "Cerrar lista de clases", chooseFolder: "Elige una carpeta",
+      searchPlaceholder: "Buscar una clase", emptyLibrary: "Tus videos aparecerán aquí en orden alfabético.", noSearchResults: "Ninguna clase coincide con tu búsqueda.",
+      noFolderConnected: "Ninguna carpeta conectada", backLessons: "Volver a las clases", parameterization: "Configuración",
+      introLine1: "A tu manera,", introLine2: "a tu ritmo.", introDescription: "Conecta tu biblioteca de videos y ajusta cómo la plataforma sigue tu aprendizaje.",
+      videoFolder: "Carpeta de videos", videoFolderDescription: "Los videos compatibles se ordenarán automáticamente por nombre.",
+      noFolderSelected: "Ninguna carpeta seleccionada", formats: "MP4, WebM, MOV, M4V y OGV", selectFolder: "Seleccionar carpeta",
+      privacy: "Tus videos nunca salen de tu computadora. Al volver a abrir, confirma el permiso si el navegador lo solicita.",
+      playbackPreferences: "Preferencias de reproducción", playbackDescription: "Pequeños ajustes para mantener tu ritmo.", autoplayNext: "Reproducir la siguiente clase",
+      autoplayDescription: "Avanza automáticamente al terminar.", resumePlayback: "Continuar donde lo dejé", resumeDescription: "Guarda la posición de cada video.",
+      watchedThreshold: "Considerar clase vista", thresholdPrefix: "Al alcanzar", thresholdSuffix: "del video.", thresholdAria: "Porcentaje para considerar una clase vista", darkTheme: "Tema oscuro",
+      darkDescription: "Más comodidad para estudiar por la noche.", enableDark: "Activar tema oscuro", enableAutoplay: "Activar reproducción automática",
+      enableResume: "Activar reanudación de posición", language: "Idioma", languageDescription: "Elige el idioma de la interfaz y del reproductor.", interfaceLanguage: "Idioma de la interfaz",
+      interfaceColors: "Colores de la interfaz", colorsDescription: "Personaliza los colores principales del reproductor.", brandColors: "Usar colores de la marca",
+      primaryColor: "Color principal", accentColor: "Color de destaque", progress: "Progreso", progressDescription: "Las marcas se guardan solo en este navegador.",
+      noWatched: "Ninguna clase vista", progressWillAppear: "Tu progreso aparecerá aquí.", unmarkAll: "Desmarcar todas como vistas",
+      factoryDescription: "Elimina la carpeta, el progreso y todas las preferencias guardadas.", restorePlayer: "Restaurar reproductor",
+      backup: "Copia de seguridad y transferencia", backupDescription: "Lleva tus preferencias y progreso a otro navegador.",
+      backupBody: "El archivo incluye preferencias, clases vistas y posiciones. Por seguridad, el permiso de la carpeta no se exporta.",
+      exportSettings: "Exportar configuración", importSettings: "Importar configuración", resetProgressTitle: "¿Reiniciar el progreso?",
+      resetProgressBody: "Todas las clases de esta carpeta se desmarcarán y se borrarán las posiciones guardadas.", cancel: "Cancelar", yesRestart: "Sí, reiniciar",
+      factoryTitle: "¿Restaurar todo el reproductor?", factoryBody: "Se eliminarán la carpeta conectada, el progreso, las posiciones y todas las preferencias. Esta acción no borra ningún video.",
+      yesRestore: "Sí, restaurar", importTitle: "¿Importar configuración?", importPrefix: "El archivo", importSuffix: "reemplazará las preferencias y el progreso actuales. La carpeta autorizada no cambiará.", selectedFile: "seleccionado", yesImport: "Sí, importar",
+      videoFoundOne: "1 video encontrado", videoFoundMany: "{count} videos encontrados", automatically: "automáticamente", folderVideosOne: "{folder} · 1 video",
+      folderVideosMany: "{folder} · {count} videos", changeFolder: "Cambiar carpeta", videosSorted: "{count} videos ordenados alfabéticamente.", lessonOf: "CLASE {current} DE {total}",
+      lessonOne: "{completed} de {total} clase", lessonsMany: "{completed} de {total} clases", completedCount: "{completed} de {total} completadas",
+      watchedOne: "1 clase vista", watchedMany: "{count} clases vistas", remainingOne: "1 clase restante.", remainingMany: "{count} clases restantes.",
+      selectedFolder: "Carpeta seleccionada", permissionDenied: "Permiso denegado", chooseAnotherFolder: "Elegir otra carpeta",
+      authorizationRequired: "Se necesita autorización para volver a abrir esta biblioteca.", reconnectFolder: "Haz clic en seleccionar para reconectar la carpeta",
+      confirmAccess: "El navegador debe confirmar el acceso nuevamente", authorizeFolder: "Autorizar carpeta", videoLesson: "Video-clase",
+      unmark: "Desmarcar", mark: "Marcar", asWatched: "como vista", noCompatibleVideos: "No se encontraron videos compatibles en esta carpeta.",
+      folderOpenError: "No se pudo abrir la carpeta. Prueba la selección alternativa.", advancedUnavailable: "Reproductor avanzado no disponible; se usarán los controles del navegador.",
+      saveDenied: "El navegador no permitió guardar el progreso.", continuingAt: "Continuando en {time}.", markedUnwatched: "Clase marcada como no vista.", contentCompleted: "¡Muy bien! Contenido completado.",
+      markedWatched: "Contenido marcado como visto.", progressReset: "Progreso reiniciado.", playerReset: "Reproductor restaurado.",
+      settingsExported: "Configuración exportada.", invalidSettings: "Archivo de configuración inválido.", settingsImported: "Configuración importada correctamente.",
+      brandColorsRestored: "Colores de la marca restaurados.", videoPlaybackError: "El navegador no pudo reproducir este video.",
+      unsupportedPersistence: "Selecciona la carpeta; este navegador no puede conservar la autorización", dragFolder: "Arrastra una carpeta usando el botón Seleccionar carpeta.", droppedFiles: "Archivos arrastrados",
+      importConfirm: "¿Importar esta configuración y reemplazar el progreso actual?", resetConfirm: "¿Desmarcar todas las clases como vistas?", factoryConfirm: "¿Restaurar toda la configuración del reproductor?",
+    },
+    en: {
+      pageDescription: "Local player for organizing and tracking any video lesson library.", skip: "Go to current lesson", goPlayer: "Go to player", settings: "Settings", openSettings: "Open settings", libraryProgress: "Library progress",
+      continueWatching: "Continue watching", viewLessons: "View lessons", ready: "Ready to start?", chooseLibrary: "Choose video library",
+      lessonDash: "LESSON —", selectFolderStart: "Select a folder to begin", markWatched: "Mark as watched", watchedLesson: "Lesson watched",
+      previous: "Previous", next: "Next", libraryStart: "Start of library", libraryEnd: "End of library", videoLibrary: "Video library",
+      lessonListAria: "Lesson list", contents: "Contents", closeLessons: "Close lesson list", chooseFolder: "Choose a folder", searchPlaceholder: "Search lessons",
+      emptyLibrary: "Your videos will appear here in alphabetical order.", noSearchResults: "No lessons match your search.", noFolderConnected: "No folder connected",
+      backLessons: "Back to lessons", parameterization: "Settings", introLine1: "Your way,", introLine2: "at your pace.",
+      introDescription: "Connect your video library and adjust how the platform tracks your learning.", videoFolder: "Video folder",
+      videoFolderDescription: "Compatible videos will be sorted automatically by name.", noFolderSelected: "No folder selected",
+      formats: "MP4, WebM, MOV, M4V, and OGV", selectFolder: "Select folder", privacy: "Your videos never leave your computer. When reopening, confirm access if the browser asks.",
+      playbackPreferences: "Playback preferences", playbackDescription: "Small adjustments to keep your pace.", autoplayNext: "Play next lesson",
+      autoplayDescription: "Automatically advances when a lesson ends.", resumePlayback: "Resume where I stopped", resumeDescription: "Saves each video's position.",
+      watchedThreshold: "Consider lesson watched", thresholdPrefix: "After reaching", thresholdSuffix: "of the video.", thresholdAria: "Percentage for considering a lesson watched", darkTheme: "Dark theme",
+      darkDescription: "More comfortable studying at night.", enableDark: "Enable dark theme", enableAutoplay: "Enable autoplay",
+      enableResume: "Enable playback resume", language: "Language", languageDescription: "Choose the interface and player language.", interfaceLanguage: "Interface language",
+      interfaceColors: "Interface colors", colorsDescription: "Customize the player's main colors.", brandColors: "Use brand colors",
+      primaryColor: "Primary color", accentColor: "Accent color", progress: "Progress", progressDescription: "Watch status is stored only in this browser.",
+      noWatched: "No lessons watched", progressWillAppear: "Your progress will appear here.", unmarkAll: "Mark all as unwatched",
+      factoryDescription: "Removes the folder, progress, and all saved preferences.", restorePlayer: "Restore player defaults",
+      backup: "Backup and transfer", backupDescription: "Take your preferences and progress to another browser.",
+      backupBody: "The file includes preferences, watched lessons, and positions. For security, folder authorization is not exported.",
+      exportSettings: "Export settings", importSettings: "Import settings", resetProgressTitle: "Reset progress?",
+      resetProgressBody: "All lessons in this folder will be marked unwatched and saved positions will be deleted.", cancel: "Cancel", yesRestart: "Yes, restart",
+      factoryTitle: "Restore the entire player?", factoryBody: "The connected folder, progress, positions, and all preferences will be removed. This does not delete any videos.",
+      yesRestore: "Yes, restore", importTitle: "Import settings?", importPrefix: "The file", importSuffix: "will replace current preferences and progress. The authorized folder will not change.", selectedFile: "selected", yesImport: "Yes, import",
+      videoFoundOne: "1 video found", videoFoundMany: "{count} videos found", automatically: "automatically", folderVideosOne: "{folder} · 1 video",
+      folderVideosMany: "{folder} · {count} videos", changeFolder: "Change folder", videosSorted: "{count} videos sorted alphabetically.", lessonOf: "LESSON {current} OF {total}",
+      lessonOne: "{completed} of {total} lesson", lessonsMany: "{completed} of {total} lessons", completedCount: "{completed} of {total} completed",
+      watchedOne: "1 lesson watched", watchedMany: "{count} lessons watched", remainingOne: "1 lesson remaining.", remainingMany: "{count} lessons remaining.",
+      selectedFolder: "Selected folder", permissionDenied: "Permission denied", chooseAnotherFolder: "Choose another folder",
+      authorizationRequired: "Authorization is required to reopen this library.", reconnectFolder: "Click select to reconnect the folder",
+      confirmAccess: "The browser needs to confirm access again", authorizeFolder: "Authorize folder", videoLesson: "Video lesson",
+      unmark: "Unmark", mark: "Mark", asWatched: "as watched", noCompatibleVideos: "No compatible videos were found in this folder.",
+      folderOpenError: "Could not open the folder. Try the alternative selection.", advancedUnavailable: "Advanced player unavailable; using browser controls.",
+      saveDenied: "The browser did not allow progress to be saved.", continuingAt: "Resuming at {time}.", markedUnwatched: "Lesson marked as unwatched.", contentCompleted: "Well done! Content completed.",
+      markedWatched: "Content marked as watched.", progressReset: "Progress reset.", playerReset: "Player restored to defaults.", settingsExported: "Settings exported.",
+      invalidSettings: "Invalid settings file.", settingsImported: "Settings imported successfully.", brandColorsRestored: "Brand colors restored.",
+      videoPlaybackError: "This video could not be played by the browser.", unsupportedPersistence: "Select the folder; this browser cannot retain authorization",
+      dragFolder: "Drag a folder using the Select folder button.", droppedFiles: "Dropped files", importConfirm: "Import these settings and replace current progress?",
+      resetConfirm: "Mark all lessons as unwatched?", factoryConfirm: "Restore all player settings?",
+    },
+  };
+
+  const PLAYER_I18N = {
+    pt: { restart: "Reiniciar", rewind: "Voltar {seektime}s", play: "Reproduzir", pause: "Pausar", fastForward: "Avançar {seektime}s", seek: "Buscar", seekLabel: "{currentTime} de {duration}", played: "Reproduzido", buffered: "Carregado", currentTime: "Tempo atual", duration: "Duração", volume: "Volume", mute: "Silenciar", unmute: "Ativar som", enableCaptions: "Ativar legendas", disableCaptions: "Desativar legendas", download: "Baixar", enterFullscreen: "Tela cheia", exitFullscreen: "Sair da tela cheia", frameTitle: "Player de {title}", captions: "Legendas", settings: "Configurações", pip: "Picture-in-Picture", menuBack: "Voltar ao menu anterior", speed: "Velocidade", normal: "Normal", quality: "Qualidade", loop: "Repetir" },
+    es: { restart: "Reiniciar", rewind: "Retroceder {seektime}s", play: "Reproducir", pause: "Pausar", fastForward: "Avanzar {seektime}s", seek: "Buscar", seekLabel: "{currentTime} de {duration}", played: "Reproducido", buffered: "Cargado", currentTime: "Tiempo actual", duration: "Duración", volume: "Volumen", mute: "Silenciar", unmute: "Activar sonido", enableCaptions: "Activar subtítulos", disableCaptions: "Desactivar subtítulos", download: "Descargar", enterFullscreen: "Pantalla completa", exitFullscreen: "Salir de pantalla completa", frameTitle: "Reproductor de {title}", captions: "Subtítulos", settings: "Configuración", pip: "Picture-in-Picture", menuBack: "Volver al menú anterior", speed: "Velocidad", normal: "Normal", quality: "Calidad", loop: "Repetir" },
+    en: { restart: "Restart", rewind: "Rewind {seektime}s", play: "Play", pause: "Pause", fastForward: "Forward {seektime}s", seek: "Seek", seekLabel: "{currentTime} of {duration}", played: "Played", buffered: "Buffered", currentTime: "Current time", duration: "Duration", volume: "Volume", mute: "Mute", unmute: "Unmute", enableCaptions: "Enable captions", disableCaptions: "Disable captions", download: "Download", enterFullscreen: "Enter fullscreen", exitFullscreen: "Exit fullscreen", frameTitle: "Player for {title}", captions: "Captions", settings: "Settings", pip: "Picture-in-Picture", menuBack: "Go back to previous menu", speed: "Speed", normal: "Normal", quality: "Quality", loop: "Loop" },
+  };
+
   const defaults = {
-    settings: { autoplayNext: true, resumePlayback: true, completionThreshold: 90, darkTheme: false },
+    settings: {
+      autoplayNext: true,
+      resumePlayback: true,
+      completionThreshold: 90,
+      darkTheme: false,
+      language: "pt",
+      primaryColor: BRAND_COLORS.primary,
+      accentColor: BRAND_COLORS.accent,
+    },
     courses: {},
     lastFolderName: "",
   };
@@ -43,16 +203,68 @@
       "lesson-kicker", "watch-toggle", "watch-toggle-label", "previous-button", "next-button", "previous-title",
       "next-title", "lesson-list", "lesson-search", "header-progress-label", "header-progress-bar",
       "progress-percent", "progress-copy", "summary-progress-bar", "autoplay-setting", "resume-setting",
-      "threshold-setting", "threshold-value", "theme-setting", "reset-progress-button", "reset-player-button", "reset-dialog",
+      "threshold-setting", "threshold-value", "theme-setting", "language-setting", "primary-color-setting", "accent-color-setting", "primary-color-value", "accent-color-value", "reset-colors-button", "reset-progress-button", "reset-player-button", "reset-dialog",
       "factory-reset-dialog", "import-settings-dialog", "confirm-reset-button", "confirm-factory-reset-button", "mini-progress-ring", "settings-percent", "settings-progress-title",
       "settings-progress-copy", "export-settings-button", "import-settings-button", "import-settings-input", "confirm-import-settings-button", "import-file-name",
       "playlist-panel", "playlist-mobile-button", "playlist-close", "toast",
     ].map((id) => [id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), document.getElementById(id)])
   );
 
+  const staticTextBindings = [];
+  const staticAttributeBindings = [];
+  const portugueseTextKeys = new Map(Object.entries(TRANSLATIONS.pt).map(([key, value]) => [value, key]));
+
+  function normalizeLanguage(value) {
+    return SUPPORTED_LANGUAGES.has(value) ? value : defaults.settings.language;
+  }
+
+  function currentLanguage() {
+    return normalizeLanguage(state.data.settings.language);
+  }
+
+  function t(key, variables = {}) {
+    const language = currentLanguage();
+    const template = TRANSLATIONS[language][key] ?? TRANSLATIONS.pt[key] ?? key;
+    return String(template).replace(/\{(\w+)\}/g, (_, name) => String(variables[name] ?? `{${name}}`));
+  }
+
+  function captureStaticTranslations() {
+    if (staticTextBindings.length || staticAttributeBindings.length) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node) {
+      const value = node.nodeValue || "";
+      const trimmed = value.trim();
+      const key = portugueseTextKeys.get(trimmed);
+      if (key) {
+        staticTextBindings.push({ node, key, leading: value.match(/^\s*/)?.[0] || "", trailing: value.match(/\s*$/)?.[0] || "" });
+      }
+      node = walker.nextNode();
+    }
+    document.querySelectorAll("[aria-label], [placeholder]").forEach((element) => {
+      ["aria-label", "placeholder"].forEach((attribute) => {
+        const key = portugueseTextKeys.get(element.getAttribute(attribute));
+        if (key) staticAttributeBindings.push({ element, attribute, key });
+      });
+    });
+  }
+
+  function applyLanguage() {
+    state.data.settings.language = normalizeLanguage(state.data.settings.language);
+    captureStaticTranslations();
+    staticTextBindings.forEach(({ node, key, leading, trailing }) => {
+      if (node.isConnected) node.nodeValue = `${leading}${t(key)}${trailing}`;
+    });
+    staticAttributeBindings.forEach(({ element, attribute, key }) => element.setAttribute(attribute, t(key)));
+    document.documentElement.lang = LANGUAGE_TAGS[currentLanguage()];
+    document.querySelector('meta[name="description"]').content = t("pageDescription");
+    dom.languageSetting.value = currentLanguage();
+  }
+
   function loadStoredData() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      const storedValue = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
+      const parsed = JSON.parse(storedValue);
       return {
         ...defaults,
         ...(parsed || {}),
@@ -68,8 +280,9 @@
   function persist() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch (error) {
-      showToast("O navegador não permitiu salvar o progresso.");
+      showToast(t("saveDenied"));
       console.warn(error);
     }
   }
@@ -153,20 +366,11 @@
         fullscreen: { enabled: true, fallback: true, iosNative: true },
         storage: { enabled: false, key: "plyr" },
         tooltips: { controls: true, seek: true },
-        i18n: {
-          restart: "Reiniciar", rewind: "Voltar {seektime}s", play: "Reproduzir", pause: "Pausar",
-          fastForward: "Avançar {seektime}s", seek: "Buscar", seekLabel: "{currentTime} de {duration}",
-          played: "Reproduzido", buffered: "Carregado", currentTime: "Tempo atual", duration: "Duração",
-          volume: "Volume", mute: "Silenciar", unmute: "Ativar som", enableCaptions: "Ativar legendas",
-          disableCaptions: "Desativar legendas", download: "Baixar", enterFullscreen: "Tela cheia",
-          exitFullscreen: "Sair da tela cheia", frameTitle: "Player de {title}", captions: "Legendas",
-          settings: "Configurações", pip: "Picture-in-Picture", menuBack: "Voltar ao menu anterior",
-          speed: "Velocidade", normal: "Normal", quality: "Qualidade", loop: "Repetir",
-        },
+        i18n: PLAYER_I18N[currentLanguage()],
       });
     } else {
       state.player = dom.courseVideo;
-      showToast("Player avançado indisponível; usando controles do navegador.");
+      showToast(t("advancedUnavailable"));
     }
   }
 
@@ -186,15 +390,15 @@
             return;
           }
           state.permissionDenied = true;
-          dom.folderStatus.textContent = "Permissão não concedida";
-          dom.selectFolderButton.textContent = "Escolher outra pasta";
-          showToast("A autorização é necessária para reabrir esta biblioteca.");
+          dom.folderStatus.textContent = t("permissionDenied");
+          dom.selectFolderButton.textContent = t("chooseAnotherFolder");
+          showToast(t("authorizationRequired"));
           return;
         }
       } catch (error) {
         console.warn(error);
         state.permissionDenied = true;
-        dom.selectFolderButton.textContent = "Escolher outra pasta";
+        dom.selectFolderButton.textContent = t("chooseAnotherFolder");
       }
     }
 
@@ -205,14 +409,14 @@
 
     if ("showDirectoryPicker" in window && window.isSecureContext) {
       try {
-        const handle = await window.showDirectoryPicker({ mode: "read", id: "vamos-course-folder" });
+        const handle = await window.showDirectoryPicker({ mode: "read", id: "local-video-player-folder" });
         await saveDirectoryHandle(handle);
         const videos = await collectFromHandle(handle);
         await applyVideoCollection(handle.name, videos);
       } catch (error) {
         if (error.name !== "AbortError") {
           console.warn(error);
-          showToast("Não foi possível abrir a pasta. Tente a seleção alternativa.");
+          showToast(t("folderOpenError"));
           dom.folderInput.click();
         }
       }
@@ -238,7 +442,7 @@
   function collectFromFileInput(fileList) {
     const files = Array.from(fileList);
     const firstPath = files[0]?.webkitRelativePath || "";
-    const folderName = firstPath.split("/")[0] || "Pasta selecionada";
+    const folderName = firstPath.split("/")[0] || t("selectedFolder");
     const videos = files
       .filter((file) => VIDEO_EXTENSIONS.has(extensionOf(file.name)))
       .map((file) => {
@@ -262,7 +466,7 @@
 
   async function applyVideoCollection(folderName, videos, storageKey = folderName, automatic = false) {
     if (!videos.length) {
-      showToast("Nenhum vídeo compatível foi encontrado nessa pasta.");
+      showToast(t("noCompatibleVideos"));
       return;
     }
 
@@ -280,9 +484,9 @@
     persist();
 
     dom.folderName.textContent = folderName;
-    dom.folderStatus.textContent = `${state.videos.length} ${state.videos.length === 1 ? "vídeo encontrado" : "vídeos encontrados"}${automatic ? " automaticamente" : ""}`;
-    dom.folderFooter.textContent = `${folderName} · ${state.videos.length} vídeos`;
-    dom.selectFolderButton.textContent = "Trocar pasta";
+    dom.folderStatus.textContent = `${t(state.videos.length === 1 ? "videoFoundOne" : "videoFoundMany", { count: state.videos.length })}${automatic ? ` ${t("automatically")}` : ""}`;
+    dom.folderFooter.textContent = t(state.videos.length === 1 ? "folderVideosOne" : "folderVideosMany", { folder: folderName, count: state.videos.length });
+    dom.selectFolderButton.textContent = t("changeFolder");
     dom.emptyPlayer.classList.add("hidden");
     dom.resetProgressButton.disabled = false;
     dom.lessonSearch.value = "";
@@ -295,7 +499,7 @@
     if (index < 0) index = 0;
     loadVideo(index, false);
     setSettings(false);
-    if (!automatic) showToast(`${state.videos.length} vídeos organizados em ordem alfabética.`);
+    if (!automatic) showToast(t("videosSorted", { count: state.videos.length }));
   }
 
   function loadVideo(index, autoplay = false) {
@@ -330,7 +534,7 @@
           savedPosition < dom.courseVideo.duration - 5
         ) {
           dom.courseVideo.currentTime = savedPosition;
-          showToast(`Continuando em ${formatTime(savedPosition)}.`);
+          showToast(t("continuingAt", { time: formatTime(savedPosition) }));
         }
         if (autoplay) dom.courseVideo.play().catch(() => {});
       },
@@ -338,13 +542,13 @@
     );
 
     dom.playerTitle.textContent = video.title;
-    dom.lessonKicker.textContent = `AULA ${String(index + 1).padStart(2, "0")} DE ${String(state.videos.length).padStart(2, "0")}`;
+    dom.lessonKicker.textContent = t("lessonOf", { current: String(index + 1).padStart(2, "0"), total: String(state.videos.length).padStart(2, "0") });
     dom.watchToggle.disabled = false;
     updateWatchToggle();
     updateNavigation();
     renderLessonList(dom.lessonSearch.value);
     scrollCurrentLessonIntoView();
-    document.title = `${video.title} — Nexo`;
+    document.title = "Local Video Player";
   }
 
   function releaseObjectUrl() {
@@ -368,11 +572,11 @@
     if (course.completed[videoId]) {
       delete course.completed[videoId];
       state.suppressedCompletionId = videoId;
-      if (announce) showToast("Aula marcada como não assistida.");
+      if (announce) showToast(t("markedUnwatched"));
     } else {
       course.completed[videoId] = Date.now();
       state.suppressedCompletionId = "";
-      if (announce) showToast("Muito bem! Conteúdo concluído.");
+      if (announce) showToast(t("contentCompleted"));
     }
     persist();
     updateWatchToggle();
@@ -390,7 +594,7 @@
       updateWatchToggle();
       updateProgress();
       renderLessonList(dom.lessonSearch.value);
-      showToast("Conteúdo marcado como assistido.");
+      showToast(t("markedWatched"));
     }
   }
 
@@ -398,7 +602,7 @@
     const video = state.videos[state.currentIndex];
     const watched = Boolean(video && currentCourse()?.completed[video.id]);
     dom.watchToggle.classList.toggle("watched", watched);
-    dom.watchToggleLabel.textContent = watched ? "Aula assistida" : "Marcar como assistida";
+    dom.watchToggleLabel.textContent = t(watched ? "watchedLesson" : "markWatched");
     dom.watchToggle.setAttribute("aria-pressed", String(watched));
   }
 
@@ -407,8 +611,8 @@
     const next = state.videos[state.currentIndex + 1];
     dom.previousButton.disabled = !previous;
     dom.nextButton.disabled = !next;
-    dom.previousTitle.textContent = previous ? shortTitle(previous.name, 35) : "Início da biblioteca";
-    dom.nextTitle.textContent = next ? shortTitle(next.name, 35) : "Fim da biblioteca";
+    dom.previousTitle.textContent = previous ? shortTitle(previous.name, 35) : t("libraryStart");
+    dom.nextTitle.textContent = next ? shortTitle(next.name, 35) : t("libraryEnd");
   }
 
   function renderLessonList(query = "") {
@@ -423,7 +627,7 @@
       });
 
     if (!items.length) {
-      dom.lessonList.innerHTML = '<div class="playlist-empty"><span aria-hidden="true">⌕</span><p>Nenhuma aula corresponde à sua busca.</p></div>';
+      dom.lessonList.innerHTML = `<div class="playlist-empty"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><p>${escapeHtml(t("noSearchResults"))}</p></div>`;
       return;
     }
 
@@ -431,13 +635,13 @@
       .map(({ video, index }) => {
         const watched = Boolean(course.completed[video.id]);
         const current = index === state.currentIndex;
-        const subfolder = video.relativePath.includes("/") ? video.relativePath.split("/").slice(0, -1).join(" / ") : "Vídeo-aula";
+        const subfolder = video.relativePath.includes("/") ? video.relativePath.split("/").slice(0, -1).join(" / ") : t("videoLesson");
         return `
           <button class="lesson-item${watched ? " watched" : ""}${current ? " current" : ""}"
             type="button" data-index="${index}" ${current ? 'aria-current="true"' : ""} title="${escapeHtml(video.title)}">
             <span class="lesson-number">${String(index + 1).padStart(2, "0")}</span>
             <span class="lesson-copy"><strong>${escapeHtml(video.title)}</strong><small>${escapeHtml(subfolder)}</small></span>
-            <span class="lesson-state" data-toggle-watched="${escapeHtml(video.id)}" role="checkbox" aria-checked="${watched}" aria-label="${watched ? "Desmarcar" : "Marcar"} ${escapeHtml(video.title)} como assistida">✓</span>
+            <span class="lesson-state" data-toggle-watched="${escapeHtml(video.id)}" role="checkbox" aria-checked="${watched}" aria-label="${escapeHtml(t(watched ? "unmark" : "mark"))} ${escapeHtml(video.title)} ${escapeHtml(t("asWatched"))}"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
           </button>`;
       })
       .join("");
@@ -459,10 +663,10 @@
     const total = state.videos.length;
     const completed = completedCount();
     const percent = total ? Math.round((completed / total) * 100) : 0;
-    dom.headerProgressLabel.textContent = `${completed} de ${total} ${total === 1 ? "aula" : "aulas"}`;
+    dom.headerProgressLabel.textContent = t(total === 1 ? "lessonOne" : "lessonsMany", { completed, total });
     dom.headerProgressBar.style.width = `${percent}%`;
     dom.progressPercent.textContent = `${percent}%`;
-    dom.progressCopy.textContent = total ? `${completed} de ${total} concluídas` : "Escolha uma pasta";
+    dom.progressCopy.textContent = total ? t("completedCount", { completed, total }) : t("chooseFolder");
     dom.summaryProgressBar.style.width = `${percent}%`;
     updateSettingsSummary();
   }
@@ -473,8 +677,8 @@
     const percent = total ? Math.round((completed / total) * 100) : 0;
     dom.settingsPercent.textContent = `${percent}%`;
     dom.miniProgressRing.style.setProperty("--progress", `${percent * 3.6}deg`);
-    dom.settingsProgressTitle.textContent = completed ? `${completed} ${completed === 1 ? "aula assistida" : "aulas assistidas"}` : "Nenhuma aula assistida";
-    dom.settingsProgressCopy.textContent = total ? `${total - completed} ${total - completed === 1 ? "aula restante" : "aulas restantes"}.` : "Seu progresso aparecerá aqui.";
+    dom.settingsProgressTitle.textContent = completed ? t(completed === 1 ? "watchedOne" : "watchedMany", { count: completed }) : t("noWatched");
+    dom.settingsProgressCopy.textContent = total ? t(total - completed === 1 ? "remainingOne" : "remainingMany", { count: total - completed }) : t("progressWillAppear");
   }
 
   function resetProgress() {
@@ -488,7 +692,7 @@
     updateWatchToggle();
     updateProgress();
     renderLessonList(dom.lessonSearch.value);
-    showToast("Progresso reiniciado.");
+    showToast(t("progressReset"));
   }
 
   async function resetPlayerToDefaults() {
@@ -515,39 +719,40 @@
     state.suppressedCompletionId = "";
     state.pendingImport = null;
 
-    dom.folderName.textContent = "Nenhuma pasta selecionada";
-    dom.folderStatus.textContent = "MP4, WebM, MOV, M4V e OGV";
-    dom.folderFooter.textContent = "Nenhuma pasta conectada";
-    dom.selectFolderButton.textContent = "Selecionar pasta";
+    dom.folderName.textContent = t("noFolderSelected");
+    dom.folderStatus.textContent = t("formats");
+    dom.folderFooter.textContent = t("noFolderConnected");
+    dom.selectFolderButton.textContent = t("selectFolder");
     dom.folderInput.value = "";
     dom.importSettingsInput.value = "";
     dom.emptyPlayer.classList.remove("hidden");
-    dom.playerTitle.textContent = "Selecione uma pasta para começar";
-    dom.lessonKicker.textContent = "AULA —";
+    dom.playerTitle.textContent = t("selectFolderStart");
+    dom.lessonKicker.textContent = t("lessonDash");
     dom.watchToggle.disabled = true;
     dom.watchToggle.classList.remove("watched");
     dom.watchToggle.setAttribute("aria-pressed", "false");
-    dom.watchToggleLabel.textContent = "Marcar como assistida";
+    dom.watchToggleLabel.textContent = t("markWatched");
     dom.previousButton.disabled = true;
     dom.nextButton.disabled = true;
-    dom.previousTitle.textContent = "Início da biblioteca";
-    dom.nextTitle.textContent = "Fim da biblioteca";
+    dom.previousTitle.textContent = t("libraryStart");
+    dom.nextTitle.textContent = t("libraryEnd");
     dom.lessonSearch.value = "";
-    dom.lessonList.innerHTML = '<div class="playlist-empty"><span aria-hidden="true">◎</span><p>Seus vídeos aparecerão aqui em ordem alfabética.</p></div>';
+    dom.lessonList.innerHTML = `<div class="playlist-empty"><i class="fa-solid fa-film" aria-hidden="true"></i><p>${escapeHtml(t("emptyLibrary"))}</p></div>`;
     dom.resetProgressButton.disabled = true;
 
     applySettingsToUI();
+    refreshPlayerLanguage();
     updateProgress();
-    document.title = "Nexo — Reprodutor de aulas";
+    document.title = "Local Video Player";
     setSettings(true);
-    showToast("Player restaurado ao estado padrão.");
+    showToast(t("playerReset"));
   }
 
   function exportSettings() {
     saveCurrentPosition();
     const payload = {
-      format: "nexo-player-settings",
-      version: 1,
+      format: "local-video-player-settings",
+      version: 2,
       exportedAt: new Date().toISOString(),
       data: state.data,
     };
@@ -556,13 +761,17 @@
     const link = document.createElement("a");
     const date = new Date().toISOString().slice(0, 10);
     link.href = url;
-    link.download = `nexo-configuracoes-${date}.json`;
+    link.download = `local-video-player-settings-${date}.json`;
     link.style.display = "none";
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast("Configurações exportadas.");
+    showToast(t("settingsExported"));
+  }
+
+  function normalizeHexColor(value, fallback) {
+    return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback;
   }
 
   function normalizeImportedData(raw) {
@@ -574,6 +783,9 @@
       resumePlayback: typeof importedSettings.resumePlayback === "boolean" ? importedSettings.resumePlayback : defaults.settings.resumePlayback,
       completionThreshold: Number.isFinite(threshold) ? Math.min(100, Math.max(70, Math.round(threshold / 5) * 5)) : defaults.settings.completionThreshold,
       darkTheme: typeof importedSettings.darkTheme === "boolean" ? importedSettings.darkTheme : defaults.settings.darkTheme,
+      language: normalizeLanguage(importedSettings.language),
+      primaryColor: normalizeHexColor(importedSettings.primaryColor, defaults.settings.primaryColor),
+      accentColor: normalizeHexColor(importedSettings.accentColor, defaults.settings.accentColor),
     };
 
     const courses = {};
@@ -616,21 +828,22 @@
   async function prepareSettingsImport(file) {
     try {
       const payload = JSON.parse(await file.text());
-      if (payload?.format !== "nexo-player-settings" || payload.version !== 1 || !payload.data) {
+      const supportedFormat = payload?.format === "local-video-player-settings" || payload?.format === "nexo-player-settings";
+      if (!supportedFormat || ![1, 2].includes(payload.version) || !payload.data) {
         throw new Error("Arquivo incompatível");
       }
       state.pendingImport = normalizeImportedData(payload.data);
       dom.importFileName.textContent = file.name;
       if (typeof dom.importSettingsDialog.showModal === "function") {
         dom.importSettingsDialog.showModal();
-      } else if (window.confirm("Importar estas configurações e substituir o progresso atual?")) {
+      } else if (window.confirm(t("importConfirm"))) {
         applyImportedSettings();
       }
     } catch (error) {
       console.warn(error);
       state.pendingImport = null;
       dom.importSettingsInput.value = "";
-      showToast("Arquivo de configurações inválido.");
+      showToast(t("invalidSettings"));
     }
   }
 
@@ -641,11 +854,12 @@
     if (state.videos.length) state.data.lastFolderName = state.folderName;
     persist();
     applySettingsToUI();
+    refreshPlayerLanguage();
 
     if (state.videos.length) {
       dom.folderName.textContent = state.folderName;
-      dom.folderStatus.textContent = `${state.videos.length} ${state.videos.length === 1 ? "vídeo encontrado" : "vídeos encontrados"}`;
-      dom.folderFooter.textContent = `${state.folderName} · ${state.videos.length} vídeos`;
+      dom.folderStatus.textContent = t(state.videos.length === 1 ? "videoFoundOne" : "videoFoundMany", { count: state.videos.length });
+      dom.folderFooter.textContent = t(state.videos.length === 1 ? "folderVideosOne" : "folderVideosMany", { folder: state.folderName, count: state.videos.length });
       dom.courseVideo.pause();
       state.currentIndex = -1;
       const course = currentCourse();
@@ -658,22 +872,83 @@
     }
 
     dom.importSettingsInput.value = "";
-    showToast("Configurações importadas com sucesso.");
+    showToast(t("settingsImported"));
   }
 
   function applySettingsToUI() {
     const settings = state.data.settings;
+    settings.language = normalizeLanguage(settings.language);
+    settings.primaryColor = normalizeHexColor(settings.primaryColor, defaults.settings.primaryColor);
+    settings.accentColor = normalizeHexColor(settings.accentColor, defaults.settings.accentColor);
     dom.autoplaySetting.checked = settings.autoplayNext;
     dom.resumeSetting.checked = settings.resumePlayback;
     dom.thresholdSetting.value = settings.completionThreshold;
     dom.thresholdValue.textContent = `${settings.completionThreshold}%`;
     dom.themeSetting.checked = settings.darkTheme;
+    dom.languageSetting.value = settings.language;
+    dom.primaryColorSetting.value = settings.primaryColor;
+    dom.accentColorSetting.value = settings.accentColor;
+    dom.primaryColorValue.textContent = settings.primaryColor.toUpperCase();
+    dom.accentColorValue.textContent = settings.accentColor.toUpperCase();
+    document.documentElement.style.setProperty("--primary", settings.primaryColor);
+    document.documentElement.style.setProperty("--accent", settings.accentColor);
     document.body.classList.toggle("dark", settings.darkTheme);
-    document.querySelector('meta[name="theme-color"]').content = settings.darkTheme ? "#171b18" : "#f5f1e8";
+    document.querySelector('meta[name="theme-color"]').content = settings.primaryColor;
+    applyLanguage();
     if (state.data.lastFolderName) {
       dom.folderName.textContent = state.data.lastFolderName;
-      dom.folderStatus.textContent = "Clique em selecionar para reconectar a pasta";
+      dom.folderStatus.textContent = t("reconnectFolder");
     }
+  }
+
+  function refreshLocalizedUI() {
+    applyLanguage();
+    updateProgress();
+    updateSettingsSummary();
+    if (state.videos.length) {
+      dom.folderStatus.textContent = t(state.videos.length === 1 ? "videoFoundOne" : "videoFoundMany", { count: state.videos.length });
+      dom.folderFooter.textContent = t(state.videos.length === 1 ? "folderVideosOne" : "folderVideosMany", { folder: state.folderName, count: state.videos.length });
+      dom.selectFolderButton.textContent = t("changeFolder");
+      if (state.currentIndex >= 0) {
+        dom.lessonKicker.textContent = t("lessonOf", { current: String(state.currentIndex + 1).padStart(2, "0"), total: String(state.videos.length).padStart(2, "0") });
+        updateWatchToggle();
+        updateNavigation();
+      }
+      renderLessonList(dom.lessonSearch.value);
+      return;
+    }
+
+    dom.playerTitle.textContent = t("selectFolderStart");
+    dom.lessonKicker.textContent = t("lessonDash");
+    dom.watchToggleLabel.textContent = t("markWatched");
+    dom.previousTitle.textContent = t("libraryStart");
+    dom.nextTitle.textContent = t("libraryEnd");
+    dom.lessonList.innerHTML = `<div class="playlist-empty"><i class="fa-solid fa-film" aria-hidden="true"></i><p>${escapeHtml(t("emptyLibrary"))}</p></div>`;
+    dom.folderFooter.textContent = t("noFolderConnected");
+    if (state.pendingDirectoryHandle) {
+      dom.folderName.textContent = state.pendingDirectoryHandle.name || state.data.lastFolderName || t("selectedFolder");
+      dom.folderStatus.textContent = t("confirmAccess");
+      dom.selectFolderButton.textContent = t("authorizeFolder");
+    } else if (state.data.lastFolderName) {
+      dom.folderName.textContent = state.data.lastFolderName;
+      dom.folderStatus.textContent = t("reconnectFolder");
+      dom.selectFolderButton.textContent = t("selectFolder");
+    } else {
+      dom.folderName.textContent = t("noFolderSelected");
+      dom.folderStatus.textContent = t("formats");
+      dom.selectFolderButton.textContent = t("selectFolder");
+    }
+  }
+
+  function refreshPlayerLanguage() {
+    if (!window.Plyr || !state.player || typeof state.player.destroy !== "function") return;
+    const currentTime = dom.courseVideo.currentTime;
+    const wasPaused = dom.courseVideo.paused;
+    state.player.destroy();
+    state.player = null;
+    initializePlayer();
+    if (Number.isFinite(currentTime)) dom.courseVideo.currentTime = currentTime;
+    if (!wasPaused) dom.courseVideo.play().catch(() => {});
   }
 
   function formatTime(seconds) {
@@ -682,13 +957,24 @@
     return `${minutes}:${String(remainder).padStart(2, "0")}`;
   }
 
-  async function openDatabase() {
+  async function openDatabase(name = DB_NAME) {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, 1);
+      const request = indexedDB.open(name, 1);
       request.onupgradeneeded = () => request.result.createObjectStore("handles");
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
+  }
+
+  async function getSavedDirectoryHandle(databaseName = DB_NAME) {
+    const db = await openDatabase(databaseName);
+    const handle = await new Promise((resolve, reject) => {
+      const request = db.transaction("handles", "readonly").objectStore("handles").get("last-directory");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return handle;
   }
 
   async function saveDirectoryHandle(handle) {
@@ -707,30 +993,30 @@
   }
 
   async function clearSavedDirectoryHandle() {
-    try {
-      const db = await openDatabase();
-      await new Promise((resolve, reject) => {
-        const transaction = db.transaction("handles", "readwrite");
-        transaction.objectStore("handles").clear();
-        transaction.oncomplete = resolve;
-        transaction.onerror = () => reject(transaction.error);
-      });
-      db.close();
-    } catch (error) {
-      console.info("Não foi possível limpar a autorização salva da pasta.", error);
-    }
+    await Promise.all([DB_NAME, LEGACY_DB_NAME].map(async (databaseName) => {
+      try {
+        const db = await openDatabase(databaseName);
+        await new Promise((resolve, reject) => {
+          const transaction = db.transaction("handles", "readwrite");
+          transaction.objectStore("handles").clear();
+          transaction.oncomplete = resolve;
+          transaction.onerror = () => reject(transaction.error);
+        });
+        db.close();
+      } catch (error) {
+        console.info("Não foi possível limpar a autorização salva da pasta.", error);
+      }
+    }));
   }
 
   async function restoreDirectoryHandle() {
     if (!("showDirectoryPicker" in window) || !window.isSecureContext) return "unsupported";
     try {
-      const db = await openDatabase();
-      const handle = await new Promise((resolve, reject) => {
-        const request = db.transaction("handles", "readonly").objectStore("handles").get("last-directory");
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-      db.close();
+      let handle = await getSavedDirectoryHandle();
+      if (!handle) {
+        handle = await getSavedDirectoryHandle(LEGACY_DB_NAME);
+        if (handle) await saveDirectoryHandle(handle);
+      }
       if (!handle) return "missing";
       const permission = await handle.queryPermission({ mode: "read" });
       if (permission === "granted") {
@@ -741,9 +1027,9 @@
 
       state.pendingDirectoryHandle = handle;
       state.permissionDenied = false;
-      dom.folderName.textContent = handle.name || state.data.lastFolderName || "Pasta selecionada";
-      dom.folderStatus.textContent = "O navegador precisa confirmar o acesso novamente";
-      dom.selectFolderButton.textContent = "Autorizar pasta";
+      dom.folderName.textContent = handle.name || state.data.lastFolderName || t("selectedFolder");
+      dom.folderStatus.textContent = t("confirmAccess");
+      dom.selectFolderButton.textContent = t("authorizeFolder");
       return "permission";
     } catch (error) {
       console.info("A pasta precisará ser selecionada novamente.", error);
@@ -776,8 +1062,8 @@
     dom.folderDropzone.addEventListener("drop", async (event) => {
       const files = Array.from(event.dataTransfer.files);
       const videos = files.filter((file) => VIDEO_EXTENSIONS.has(extensionOf(file.name))).map((file) => createVideoRecord(file, file.name));
-      if (videos.length) await applyVideoCollection("Arquivos arrastados", videos);
-      else showToast("Arraste uma pasta pelo botão Selecionar pasta.");
+      if (videos.length) await applyVideoCollection(t("droppedFiles"), videos);
+      else showToast(t("dragFolder"));
     });
 
     dom.previousButton.addEventListener("click", () => loadVideo(state.currentIndex - 1));
@@ -822,6 +1108,29 @@
       applySettingsToUI();
       persist();
     });
+    dom.languageSetting.addEventListener("change", (event) => {
+      state.data.settings.language = normalizeLanguage(event.target.value);
+      refreshLocalizedUI();
+      refreshPlayerLanguage();
+      persist();
+    });
+    dom.primaryColorSetting.addEventListener("input", (event) => {
+      state.data.settings.primaryColor = normalizeHexColor(event.target.value, BRAND_COLORS.primary);
+      applySettingsToUI();
+      persist();
+    });
+    dom.accentColorSetting.addEventListener("input", (event) => {
+      state.data.settings.accentColor = normalizeHexColor(event.target.value, BRAND_COLORS.accent);
+      applySettingsToUI();
+      persist();
+    });
+    dom.resetColorsButton.addEventListener("click", () => {
+      state.data.settings.primaryColor = BRAND_COLORS.primary;
+      state.data.settings.accentColor = BRAND_COLORS.accent;
+      applySettingsToUI();
+      persist();
+      showToast(t("brandColorsRestored"));
+    });
     dom.exportSettingsButton.addEventListener("click", exportSettings);
     dom.importSettingsButton.addEventListener("click", () => dom.importSettingsInput.click());
     dom.importSettingsInput.addEventListener("change", (event) => {
@@ -836,12 +1145,12 @@
 
     dom.resetProgressButton.addEventListener("click", () => {
       if (typeof dom.resetDialog.showModal === "function") dom.resetDialog.showModal();
-      else if (window.confirm("Desmarcar todas as aulas como assistidas?")) resetProgress();
+      else if (window.confirm(t("resetConfirm"))) resetProgress();
     });
     dom.confirmResetButton.addEventListener("click", resetProgress);
     dom.resetPlayerButton.addEventListener("click", () => {
       if (typeof dom.factoryResetDialog.showModal === "function") dom.factoryResetDialog.showModal();
-      else if (window.confirm("Restaurar todas as configurações do player?")) resetPlayerToDefaults();
+      else if (window.confirm(t("factoryConfirm"))) resetPlayerToDefaults();
     });
     dom.confirmFactoryResetButton.addEventListener("click", resetPlayerToDefaults);
 
@@ -864,7 +1173,7 @@
       }
     });
     dom.courseVideo.addEventListener("error", () => {
-      if (dom.courseVideo.error) showToast("Este vídeo não pôde ser reproduzido pelo navegador.");
+      if (dom.courseVideo.error) showToast(t("videoPlaybackError"));
     });
 
     window.addEventListener("beforeunload", saveCurrentPosition);
@@ -881,13 +1190,14 @@
 
   async function init() {
     applySettingsToUI();
+    persist();
     bindEvents();
     initializePlayer();
     updateProgress();
     const restoreStatus = await restoreDirectoryHandle();
     if (restoreStatus !== "restored") {
       if (restoreStatus === "unsupported") {
-        dom.folderStatus.textContent = "Selecione a pasta; este navegador não permite manter a autorização";
+        dom.folderStatus.textContent = t("unsupportedPersistence");
       }
       setSettings(true);
     }
