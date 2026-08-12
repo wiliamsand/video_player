@@ -6,7 +6,11 @@ A autorização da pasta é guardada pelo navegador de forma independente da pas
 
 O Local Video Player não envia os vídeos para nenhum servidor: a leitura acontece localmente no navegador. Progresso, posição de reprodução e preferências ficam no armazenamento local do navegador.
 
+Você pode adicionar várias bibliotecas e alternar entre elas pelo seletor da barra lateral ou pela lista nos ajustes. Cada pasta mantém separadamente o vídeo atual, as posições e as aulas assistidas.
+
 A interface e os controles do player estão disponíveis em Português, Español e English. O idioma escolhido fica salvo com as demais preferências e também é incluído na exportação das configurações.
+
+O backup inclui todas as bibliotecas e seus progressos. As permissões de acesso às pastas não podem ser transportadas no arquivo; após importar em outro navegador ou computador, reconecte cada pasta quando ela for aberta pela primeira vez.
 
 Firefox e alguns navegadores não oferecem autorização persistente para pastas. Neles, o seletor alternativo continua funcionando, mas a pasta precisará ser escolhida novamente após fechar a página.
 

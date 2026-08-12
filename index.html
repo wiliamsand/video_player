@@ -98,6 +98,16 @@
             <button class="playlist-close" id="playlist-close" type="button" aria-label="Fechar lista de aulas"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
 
+          <div class="library-switcher">
+            <label for="library-select">
+              <i class="fa-solid fa-folder-tree" aria-hidden="true"></i>
+              <select id="library-select" aria-label="Biblioteca ativa"></select>
+            </label>
+            <button id="add-library-button" type="button" aria-label="Adicionar biblioteca" title="Adicionar biblioteca">
+              <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            </button>
+          </div>
+
           <div class="playlist-summary">
             <div class="summary-copy">
               <strong id="progress-percent">0%</strong>
@@ -164,6 +174,13 @@
                 directory
                 multiple
               />
+            </div>
+            <div class="library-manager">
+              <div class="library-manager-heading">
+                <div><strong>Suas bibliotecas</strong><span>Alterne entre pastas sem misturar o progresso.</span></div>
+                <button class="secondary-button" id="settings-add-library-button" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> Adicionar</button>
+              </div>
+              <div class="library-manager-list" id="library-manager-list"></div>
             </div>
             <p class="privacy-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Seus vídeos nunca saem do seu computador. Na reabertura, basta confirmar a autorização se o navegador solicitar.</p>
           </section>
@@ -238,10 +255,10 @@
           <section class="settings-card backup-card" aria-labelledby="backup-title">
             <div class="settings-card-heading">
               <span class="setting-number">04</span>
-              <div><h2 id="backup-title">Backup e transferência</h2><p>Leve suas preferências e seu progresso para outro navegador.</p></div>
+              <div><h2 id="backup-title">Backup e transferência</h2><p>Leve todas as bibliotecas e seus progressos para outro navegador.</p></div>
             </div>
             <div class="backup-content">
-              <p>O arquivo inclui preferências, aulas assistidas e posições. Por segurança, a autorização da pasta não é exportada.</p>
+              <p>O arquivo inclui bibliotecas, preferências, aulas assistidas e posições. As permissões das pastas não são exportadas e devem ser reconectadas.</p>
               <div class="backup-actions">
                 <button class="secondary-button" id="export-settings-button" type="button"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Exportar configurações</button>
                 <button class="primary-button" id="import-settings-button" type="button"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i> Importar configurações</button>
@@ -270,7 +287,7 @@
       <form method="dialog">
         <i class="dialog-icon fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         <h2>Restaurar todo o player?</h2>
-        <p>A pasta conectada, o progresso, as posições e todas as preferências serão removidos. Esta ação não apaga nenhum vídeo.</p>
+        <p>Todas as bibliotecas, progressos, posições e preferências serão removidos. Esta ação não apaga nenhum vídeo.</p>
         <div class="dialog-actions">
           <button class="secondary-button" value="cancel">Cancelar</button>
           <button class="danger-button solid" id="confirm-factory-reset-button" value="confirm">Sim, restaurar</button>
@@ -282,7 +299,7 @@
       <form method="dialog">
         <i class="dialog-icon import fa-solid fa-file-import" aria-hidden="true"></i>
         <h2>Importar configurações?</h2>
-        <p>O arquivo <strong id="import-file-name">selecionado</strong> substituirá as preferências e o progresso atuais. A pasta autorizada não será alterada.</p>
+        <p>O arquivo <strong id="import-file-name">selecionado</strong> substituirá todas as bibliotecas, preferências e progressos atuais. As pastas deverão ser reconectadas quando necessário.</p>
         <div class="dialog-actions">
           <button class="secondary-button" value="cancel">Cancelar</button>
           <button class="primary-button" id="confirm-import-settings-button" value="confirm">Sim, importar</button>
